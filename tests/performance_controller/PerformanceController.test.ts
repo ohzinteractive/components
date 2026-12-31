@@ -117,7 +117,7 @@ describe('PerformanceController at a steady 120 Hz', () =>
 
 describe('PerformanceController between 30 and 60 FPS', () =>
 {
-  it.each(combine([45, 49, 50, 52.5, 55, 57]))('lowers the DPR once and sets the threshold at %d FPS, jitter %d, DPR %d', (fps, jitter, dpr) =>
+  it.each(combine([45, 49, 50, 52.5, 55, 57, 57.9]))('lowers the DPR once and sets the threshold at %d FPS, jitter %d, DPR %d', (fps, jitter, dpr) =>
   {
     const results = simulate_from_every_start({ phases: [{ fps, seconds: SECONDS }], jitter, dpr });
 
@@ -139,9 +139,19 @@ describe('PerformanceController between 30 and 60 FPS', () =>
     }
   });
 
-  it('neither raises nor lowers the DPR at 59 FPS', () =>
+  it.each([31, 45])('does not disable features at %d FPS', (fps) =>
   {
-    const results = simulate_from_every_start({ phases: [{ fps: 59, seconds: SECONDS }], dpr: 2 });
+    const results = simulate_from_every_start({ phases: [{ fps, seconds: SECONDS }], dpr: 2, features: 2 });
+
+    for (const result of results)
+    {
+      expect(without_time(result.actions)).toEqual(['dpr 1.75']);
+    }
+  });
+
+  it.each([[58.1, 0], [58.1, 0.2], [59, 0]])('neither raises nor lowers the DPR at %d FPS, jitter %d', (fps, jitter) =>
+  {
+    const results = simulate_from_every_start({ phases: [{ fps, seconds: SECONDS }], jitter, dpr: 2 });
 
     for (const result of results)
     {
