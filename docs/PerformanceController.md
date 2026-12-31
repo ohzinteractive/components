@@ -12,17 +12,19 @@ On every frame, once the breathing window has passed:
 | --- | --- |
 | `FR < 30` & `opt_to_disable` | Next optional feature in the list gets **disabled** |
 | `FR < 30` & `NO_opt_to_disable` | DPR **reduced** by 0.25, to a min of 0.75 |
-| `30 ≤ FR < 60` & `threshold disabled` & `DPR > 1` | DPR **reduced** by 0.25 and threshold **enabled** |
+| `30 ≤ FR < 58` & `threshold disabled` & `DPR > 1` | DPR **reduced** by 0.25 and threshold **enabled** |
+| `58 ≤ FR < 60` | Nothing changes |
 | `FR ≥ 60` & `threshold disabled` | DPR **increased** by 0.25, to a max of 1.25 × `window.devicePixelRatio` (min 1) |
 
 > **FR** => framerate, `FPSCounter.avg`
 >
 > **DPR** => Device Pixel Ratio, `settings.dpr`
 >
-> - `Framerate` is the average of 5 samples, each 1 second long.
-> - `Threshold` enabled means the framerate is in the accepted range. It stops DPR increases and the `30 ≤ FR < 60` reduction, but `FR < 30` still acts. Once enabled it stays enabled.
+> - `Framerate` is the average of 5 samples, each 1 whole second long. Partial seconds are discarded: the one in which counting starts, the one in which the window loses focus, and the one in which the samples are reset.
+> - From 58 to 60 the framerate counts as steady. A 59.94 Hz display, frame jitter and a few lost frames keep the average just below 60 without a performance problem.
+> - `Threshold` enabled means the framerate is in the accepted range. It stops DPR increases and the `30 ≤ FR < 58` reduction, but `FR < 30` still acts. Once enabled it stays enabled.
 > - A breathing window is set, checking for `performance_t > 2` on each frame. This gives the app 2 seconds to stabilize. It restarts after every action and when the window regains focus.
-> - The two `FR < 30` actions also reset the FPS samples to 60.
+> - Disabling a feature and reducing the DPR also reset the FPS samples to 60.
 
 ### Methods
 
@@ -36,7 +38,7 @@ On every frame, once the breathing window has passed:
 
   Also binds window `focus` and `blur`.
 
-- `on_focus_in()`: Starts performance check. Bound to window `focus`. (private)
+- `on_focus_in()`: Starts performance check. FPS counting continues from the next whole second. Bound to window `focus`. (private)
 
 - `on_focus_out()`: Stops performance check, including FPS counting. Bound to window `blur`. (private)
 
