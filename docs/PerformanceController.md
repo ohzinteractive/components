@@ -20,7 +20,7 @@ On every frame, once the breathing window has passed:
 >
 > **DPR** => Device Pixel Ratio, `settings.dpr`
 >
-> - `Framerate` is the average of 5 samples, each 1 whole second long. Partial seconds are discarded: the one in which counting starts, the one in which the window loses focus, and the one in which the samples are reset.
+> - `Framerate` is the average of 5 samples, each 1 whole second long. Partial seconds are discarded: the one in which counting starts, those in which the window loses and regains focus, and the one in which the samples are reset, unless it has just started.
 > - From 58 to 60 the framerate counts as steady. A 59.94 Hz display, frame jitter and a few lost frames keep the average just below 60 without a performance problem.
 > - `Threshold` enabled means the framerate is in the accepted range. It stops DPR increases and the `30 ≤ FR < 58` reduction, but `FR < 30` still acts. Once enabled it stays enabled.
 > - A breathing window is set, checking for `performance_t > 2` on each frame. This gives the app 2 seconds to stabilize. It restarts after every action and when the window regains focus.

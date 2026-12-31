@@ -35,7 +35,7 @@ fps_label.textContent = `${FPSCounter.fps} fps (avg ${Math.round(FPSCounter.avg)
 
 ### Notes
 
-- Only whole seconds are recorded. After `init()`, frames are ignored until the next second starts.
-- If you stop calling `update()` in the middle of a second, that second is recorded with the frames it got. PerformanceController avoids this when the window loses focus: it discards that second and keeps the other samples.
+- After `init()`, frames are ignored until the next second starts, so the first sample is a whole second.
+- If you stop calling `update()` for a while, the seconds in which you stop and resume are recorded with the frames they got. PerformanceController avoids this when the window loses focus: it discards both and keeps the other samples.
 - Don't call `update()` yourself when a PerformanceController is running. Its `update()` already calls it, and a second call doubles the count.
 - The samples start at 60, so `avg` takes 5 to 6 seconds to reflect the real framerate.
