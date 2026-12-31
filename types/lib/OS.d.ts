@@ -8,5 +8,4 @@ export interface OS {
     is_windows: boolean;
     init(): void;
     get_os(): string;
-    get is_playing(): boolean;
 }
