@@ -75,4 +75,4 @@ performance_controller.update();
 
 ### Notes
 
-- In the current `ohzi-core`, `Graphics.on_resize()` sets `OScreen.dpr` but doesn't call `setPixelRatio()`, and three.js `setSize()` sizes the canvas with the pixel ratio set at `Graphics.init()`. So DPR changes don't change the canvas resolution yet.
+- DPR changes reach the canvas since `ohzi-core` 15.2.1, where `Graphics.on_resize()` calls `setPixelRatio()`. In 15.2.0 it only set `OScreen.dpr`, and the canvas kept the resolution set at `Graphics.init()`.
