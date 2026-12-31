@@ -32,21 +32,36 @@ class FPSCounter
 
   count_fps()
   {
-    this.last_loop = this.last_loop ? this.last_loop : Math.floor(this.time.elapsed_time);
     const current_loop = Math.floor(this.time.elapsed_time);
+
+    if (this.last_loop === undefined)
+    {
+      // Counting can start in the middle of a second, so it waits for the next whole one
+      this.last_loop = current_loop + 1;
+      this.count = 0;
+    }
 
     if (this.last_loop < current_loop)
     {
-      this.fps = this.count;
+      // The count is 0 if the app stalled during the whole second it was waiting for
+      if (this.count > 0)
+      {
+        this.fps = this.count;
+
+        this.fps_samples.shift();
+        this.fps_samples.push(this.fps);
+      }
+
       this.count = 1;
       this.last_loop = current_loop;
-
-      this.fps_samples.shift();
-      this.fps_samples.push(this.fps);
     }
     else
     {
-      this.count += 1;
+      if (this.last_loop === current_loop)
+      {
+        this.count += 1;
+      }
+
       this.total += 1;
     }
   }
@@ -65,7 +80,12 @@ class FPSCounter
 
   reset()
   {
-    this.count = 1;
+    // On its first frame, the current second can still be counted whole
+    if (this.count > 1)
+    {
+      this.last_loop = undefined;
+    }
+
     this.fps = 60;
 
     this.fps_samples = [60, 60, 60, 60, 60];

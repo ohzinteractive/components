@@ -4,6 +4,10 @@ import type { OMath } from "../lib/OMath";
 import type { OScreen } from "../lib/OScreen";
 import type { Time } from "../lib/Time";
 
+// A 59.94 Hz display, frame jitter and a few lost frames keep the average just below 60.
+// From this limit to 60 the DPR stays as it is.
+const MIN_STEADY_FPS = 58;
+
 export class PerformanceController
 {
   current_optional_feature_i: number;
@@ -46,6 +50,9 @@ export class PerformanceController
   {
     this.should_check_performance = true;
     this.performance_t = 0;
+
+    // The second in which the focus was lost is incomplete, so the counter starts on a new one
+    this.fps_counter.last_loop = undefined;
   }
 
   on_focus_out()
@@ -87,7 +94,7 @@ export class PerformanceController
           this.__increase_dpr();
         }
       }
-      else if (this.fps_counter.avg < 60)
+      else if (this.fps_counter.avg < MIN_STEADY_FPS)
       {
         if (!this.threshold)
         {

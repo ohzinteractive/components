@@ -24,4 +24,5 @@ export declare class PerformanceController {
     __check_performance(): void;
     __reduce_dpr(force_dpr?: boolean): void;
     __increase_dpr(): void;
+    __apply_dpr(): void;
 }

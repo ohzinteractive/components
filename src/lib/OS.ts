@@ -11,6 +11,4 @@ export interface OS {
 
     init(): void;
     get_os(): string;
-
-    get is_playing(): boolean;
 }
